@@ -7,16 +7,16 @@ This is the compact handoff for the next implementation or review session. It is
 ## Current checkout
 
 - Parent repository: branch `main` at the commit containing this handoff.
-- Backend submodule: `persob/main`, commit `a4587eb71cf63e6fa8be75871b95572ee5ecf594`.
-- Frontend submodule: `persof/main`, commit `7488e528a57c592a611196528f4b152b3946d6d9`.
-- Parent gitlinks point to backend `a4587eb` and frontend `7488e52`.
+- Backend submodule: `persob/main`, commit `adf53787907938875b87150e51e0796b6acb6bba`.
+- Frontend submodule: `persof/main`, commit `c07e61d323d21ab5a142e548b5d106e50b2f91e5`.
+- Parent gitlinks point to backend `adf5378` and frontend `c07e61d`.
 - Parent, backend, and frontend worktrees are clean.
 
 ## What is implemented
 
 ### Step 6 — healthcare live workspace
 
-The live entrypoint is `persof/src/App.tsx` → `persof/src/live/LiveApp.tsx`. It uses the typed API client for session, products, interests, sources, offers, statistics, gateway status, users, and conversations. The Step 6 child change is in the current frontend ancestry at `c261d3e`; the current `7488e52` adds contract, runtime-image, and live-browser selector corrections.
+The live entrypoint is `persof/src/App.tsx` → `persof/src/live/LiveApp.tsx`. It uses the typed API client for session, products, interests, sources, offers, statistics, gateway status, users, and conversations. The Step 6 child change is in the current frontend ancestry at `c261d3e`; the current `c07e61d` adds contract, runtime-image, live-browser selector corrections, and stable test IDs.
 
 Backend healthcare identity and session contract changes are present in the current backend ancestry. Demo fixtures are healthcare-oriented and the OpenAI-compatible mock is wired through Compose.
 
@@ -85,6 +85,7 @@ The repository-owned follow-up tooling is now implemented in the current worktre
 - MongoDB retention assignment excludes pending, processing, and dispatch-pending raw messages; the cursor index supports bounded keyset scans.
 - `persob/internal/analytics/benchmark_test.go` provides a repeatable 10,000-offer ranking benchmark.
 - The README, operations runbook, workflow ledger and remaining-work register now distinguish implemented tooling from staging evidence still required.
+- The backend policy package centralizes deterministic buyer/offer matching constraints, and the live frontend uses stable test IDs for locale-independent workspace controls.
 
 Verification from an isolated copy with Go 1.26.8 and a writable temporary build cache: `go test -run '^$' ./...` passed; targeted tests for `cmd/reextract`, MongoDB retention and analytics passed; the ranking benchmark measured 21.27 ms/op and 20.25 MB/op for 10,000 offers on the local 12th Gen Intel(R) Core(TM) i5-12500H. Canonical Go 1.26.11 execution remains blocked by the local read-only toolchain cache, so this is compile/test evidence from the temporary copy rather than the canonical checkout.
 
