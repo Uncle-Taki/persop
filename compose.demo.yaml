@@ -16,20 +16,25 @@ services:
     volumes:
       - ./persob/scripts/seed.sql:/seed.sql:ro
       - ./docker/demo-source.sql:/demo-source.sql:ro
+      - ./scripts/demo_seed.sql:/demo_seed.sql:ro
     entrypoint: [sh, -c]
     command:
       - >-
         psql -h postgres -U perso -d perso_db -v ON_ERROR_STOP=1 -f /seed.sql &&
-        psql -h postgres -U perso -d perso_db -v ON_ERROR_STOP=1 -f /demo-source.sql
+        psql -h postgres -U perso -d perso_db -v ON_ERROR_STOP=1 -f /demo-source.sql &&
+        psql -h postgres -U perso -d perso_db -v ON_ERROR_STOP=1 -f /demo_seed.sql
   telegram-gateway:
     environment:
       TELEGRAM_MOCK_MODE: "true"
+      TELEGRAM_FAKE_CONNECTED: "true"
+      OUTREACH_ENABLED: "true"
       ENVIRONMENT: development
   backend-api:
     depends_on:
       demo-seed:
         condition: service_completed_successfully
     environment:
+      OUTREACH_ENABLED: "true"
       LLM_ENABLED: "true"
       LLM_PROVIDER: openai_compatible
       LLM_BASE_URL: http://llm-mock:8091/v1
@@ -40,6 +45,7 @@ services:
       demo-seed:
         condition: service_completed_successfully
     environment:
+      OUTREACH_ENABLED: "true"
       LLM_ENABLED: "true"
       LLM_PROVIDER: openai_compatible
       LLM_BASE_URL: http://llm-mock:8091/v1

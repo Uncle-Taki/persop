@@ -40,7 +40,7 @@ The frontend binds to loopback. Put an HTTPS reverse proxy in front of it for re
 1. **Sign in and configure the account.** Use an individual password session, then set language, location, display, and buying preferences.
 2. **Choose interests.** Select catalog products and define the filters that determine which offers can match.
 3. **Register an accessible source.** Resolve and save a Telegram source; peer type and access are determined by the account-owning gateway.
-4. **Collect and preserve messages.** The collector stores raw messages and source revisions in MongoDB so replay and recovery remain possible.
+4. **Collect and preserve messages.** The collector stores raw messages and source revisions in MongoDB so replay and recovery remain possible. Administrators can select **Crawl history** in Sources to import from a chosen Gregorian date at Tehran midnight through the request time, with background progress and Pause, Resume, Cancel, and Retry. Unchanged messages are skipped; edits update existing records.
 5. **Dispatch reliable work.** Immutable revisions move through Redis, while reconciliation finds messages that were not dispatched successfully.
 6. **Extract, match, and persist results.** Workers produce per-item offers and deduplicated matches/history in PostgreSQL. Prices without a clear item association remain unknown.
 7. **Review the authorized marketplace.** React loads persisted interests, source status, offers, rankings, and comparisons; ranking happens before pagination and comparison prices use integer Toman.
@@ -72,6 +72,8 @@ The command is resumable by a private keyset checkpoint, publishes no Telegram t
 Normal shutdown (`make down`) preserves volumes. Production configuration contains no demo seeds. Database changes are serialized and recorded with checksums in `schema_migrations`; keep previously applied migration files immutable. The parent deployment runs a dedicated migration step, and application startup also verifies migrations for direct CLI use.
 
 The prioritized verification, pilot preparation and later product backlog is tracked in [REMAINING_WORK.md](REMAINING_WORK.md).
+
+The [2026-11-18 project review and improvement suggestions](docs/reviews/2026-11-18-project-review.md) covers the pinned backend, frontend, data pipeline, security, operations, and release evidence, with prioritized findings and acceptance criteria.
 
 ## Publishing changes
 

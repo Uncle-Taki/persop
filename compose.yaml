@@ -20,6 +20,8 @@ x-app-environment: &app-environment
   REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD}
   TELEGRAM_GATEWAY_URL: http://telegram-gateway:8090
   TELEGRAM_GATEWAY_TOKEN: ${TELEGRAM_GATEWAY_TOKEN:?Set TELEGRAM_GATEWAY_TOKEN}
+  LLM_DNS_SERVER: ${LLM_DNS_SERVER:-}
+  LLM_FORCE_IPV4: ${LLM_FORCE_IPV4:-false}
   LLM_ENABLED: ${LLM_ENABLED:-false}
   LLM_PROVIDER: ${LLM_PROVIDER:-gemini}
   LLM_BASE_URL: ${LLM_BASE_URL:-http://llm-mock:8091/v1}
@@ -132,22 +134,46 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
+  telegram-proxy-relay:
+    profiles: [local-telegram-proxy]
+    build:
+      context: ./persob
+      dockerfile: Dockerfile
+    command: [telegram-proxy-relay]
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      TELEGRAM_PROXY_TARGET: 127.0.0.1:10808
+      TELEGRAM_PROXY_SOCKET: /data/proxy/socks.sock
+    volumes:
+      - telegram_proxy_socket:/data/proxy
+    healthcheck:
+      test: [CMD-SHELL, "test -S /data/proxy/socks.sock"]
+      interval: 3s
+      timeout: 2s
+      retries: 10
   telegram-gateway:
     <<: *backend
     command: [gateway]
     environment:
       <<: *app-environment
       TELEGRAM_GATEWAY_ADDR: 0.0.0.0:8090
+      TELEGRAM_PROXY_URL: ${TELEGRAM_PROXY_URL:-}
       TELEGRAM_APP_ID: ${TELEGRAM_APP_ID:-0}
       TELEGRAM_APP_HASH: ${TELEGRAM_APP_HASH:-}
       TELEGRAM_PHONE_NUMBER: ${TELEGRAM_PHONE_NUMBER:-}
       TELEGRAM_SESSION_DIR: /data/sessions
       TELEGRAM_SESSION_STORAGE_KEY: ${TELEGRAM_SESSION_STORAGE_KEY:?Set TELEGRAM_SESSION_STORAGE_KEY}
       TELEGRAM_MOCK_MODE: ${TELEGRAM_MOCK_MODE:-false}
+      TELEGRAM_FAKE_CONNECTED: ${TELEGRAM_FAKE_CONNECTED:-false}
       TELEGRAM_BACKFILL_LIMIT: ${TELEGRAM_BACKFILL_LIMIT:-100}
     volumes:
       - telegram_sessions:/data/sessions
+      - telegram_proxy_socket:/data/proxy
     depends_on:
+      telegram-proxy-relay:
+        condition: service_healthy
+        required: false
       backend-api:
         condition: service_healthy
       llm-mock:
@@ -176,3 +202,4 @@ volumes:
   mongo_data:
   redis_data:
   telegram_sessions:
+  telegram_proxy_socket:
