@@ -30,6 +30,8 @@ jobs:
       LLM_ENABLED: "false"
       OUTREACH_ENABLED: "false"
       RETENTION_DAYS: "0"
+      PORT: "8080"
+      API_PROXY_TARGET: http://127.0.0.1:8080
       PERSO_E2E_LIVE: "1"
       PERSO_E2E_USERNAME: owner
       PERSO_E2E_PASSWORD: perso-e2e-password-test-only-123
@@ -68,9 +70,10 @@ jobs:
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
           for attempt in $(seq 1 40); do
-            if curl -fsS http://127.0.0.1:8080/ready >/dev/null; then break; fi
+            if curl -fsS "$API_PROXY_TARGET/ready" >/dev/null; then break; fi
             sleep 1
           done
+          curl -fsS "$API_PROXY_TARGET/ready" >/dev/null
           cd persof && npm test
       - name: Validate deployment manifests
         run: |
